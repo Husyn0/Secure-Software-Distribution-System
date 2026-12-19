@@ -9,7 +9,8 @@ from secure_update.keys import (
     save_key_pair,
 )
 
-
+# Test that a generated RSA key pair can be saved to disk with the private key encrypted and file permissions set restrictively,
+# and that loading the private key with the correct passphrase works while using the wrong passphrase raises a ValueError.
 def test_private_key_is_encrypted_and_saved_restrictively(tmp_path):
     key = generate_rsa_key_pair(2048)
     private_path, public_path = save_key_pair(
@@ -28,7 +29,8 @@ def test_private_key_is_encrypted_and_saved_restrictively(tmp_path):
     )
     assert load_public_key(public_path).public_numbers() == key.public_key().public_numbers()
 
-
+# Test that attempting to save a new key pair to a path where a private key already exists raises a FileExistsError,
+# and that the existing private key remains unchanged and can still be loaded with the correct passphrase
 def test_key_save_does_not_overwrite_existing_private_key(tmp_path):
     first_key = generate_rsa_key_pair(2048)
     second_key = generate_rsa_key_pair(2048)
@@ -44,7 +46,8 @@ def test_key_save_does_not_overwrite_existing_private_key(tmp_path):
         first_key.public_key().public_numbers()
     )
 
-
+# Test that generating an RSA key pair with a size below the supported minimum raises a ValueError,
+# ensuring that only key sizes of 2048 or 3072 bits are allowed for security reasons.
 def test_key_generation_rejects_rsa_below_supported_minimum():
     with pytest.raises(ValueError, match="2048 or 3072"):
         generate_rsa_key_pair(1024)

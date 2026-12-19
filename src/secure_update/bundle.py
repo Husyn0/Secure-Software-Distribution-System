@@ -14,7 +14,10 @@ PAYLOAD_NAME = "payload.enc"
 SIGNATURE_NAME = "signature.bin"
 _BUNDLE_MEMBERS = {MANIFEST_NAME, PAYLOAD_NAME, SIGNATURE_NAME}
 
-
+# The following function is used as the `object_pairs_hook` argument to `json.loads()`. 
+# It rejects duplicate keys in the manifest JSON, which is important for security and correctness.
+#  If a duplicate key is found, it raises a `ValueError`. 
+# Otherwise, it returns a dictionary with the unique keys and their corresponding values.
 def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in pairs:
@@ -23,7 +26,7 @@ def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
         result[key] = value
     return result
 
-
+# Write an update bundle to a ZIP file
 def write_bundle(
     output_path: str | Path,
     manifest: dict[str, Any],
@@ -39,7 +42,7 @@ def write_bundle(
         archive.writestr(SIGNATURE_NAME, signature)
     return path
 
-
+# Read an update bundle from a ZIP file
 def read_bundle(path: str | Path) -> tuple[dict[str, Any], bytes, bytes, bytes]:
     with zipfile.ZipFile(path, "r") as archive:
         entries = archive.infolist()

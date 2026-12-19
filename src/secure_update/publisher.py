@@ -19,7 +19,7 @@ from .manifest import (
 )
 from .signatures import sign
 
-
+# Encrypt, wrap, sign, and package an update into a bundle for distribution
 def publish_update(
     input_path: str | Path,
     recipient_public_key: rsa.RSAPublicKey,
@@ -41,8 +41,11 @@ def publish_update(
         "signature": SIGNATURE,
     }
     associated = associated_data(metadata)
+    # Encrypt the update archive with a random AES key and nonce
     aes_key, nonce, encrypted_payload = encrypt(package_path.read_bytes(), associated)
+    # Wrap the AES key with the recipient's RSA public key
     wrapped_key = wrap_key(recipient_public_key, aes_key)
+    # Build the manifest with the encrypted update and associated data
     manifest = build_manifest(
         update_id=selected_update_id,
         package_name=package_name,
@@ -51,5 +54,7 @@ def publish_update(
         recipient_key_fingerprint=public_key_fingerprint(recipient_public_key),
         encrypted_payload=encrypted_payload,
     )
+    # Sign the manifest with the signing private key
     signature = sign(canonical_json_bytes(manifest), signing_private_key)
+    # Write the final bundle to the output path
     return write_bundle(output_path, manifest, encrypted_payload, signature)

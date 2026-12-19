@@ -28,8 +28,9 @@ def _confirm_password() -> bytes:
         raise ValueError("Passphrases do not match")
     return password
 
-
+# Build the command-line parser
 def build_parser() -> argparse.ArgumentParser:
+    # Create the top-level parser with program name and description
     parser = argparse.ArgumentParser(
         prog="secure-update",
         description="Publish and verify encrypted software update bundles.",
@@ -56,7 +57,7 @@ def build_parser() -> argparse.ArgumentParser:
     receive.add_argument("--output", type=Path, required=True)
     return parser
 
-
+# Main entry point for the command-line interface
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)

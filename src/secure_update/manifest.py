@@ -12,7 +12,7 @@ FORMAT_VERSION = 1
 ENCRYPTION = "AES-256-GCM"
 KEY_WRAPPING = "RSA-OAEP-SHA256"
 SIGNATURE = "RSA-PSS-SHA256"
-
+# The manifest is a JSON object with the following fields:
 _MANIFEST_FIELDS = {
     "format_version",
     "update_id",
@@ -27,7 +27,7 @@ _MANIFEST_FIELDS = {
 }
 _HEX_SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 
-
+# The manifest is a JSON object with the following fields:
 def canonical_json_bytes(value: dict[str, Any]) -> bytes:
     return json.dumps(
         value,
@@ -37,7 +37,7 @@ def canonical_json_bytes(value: dict[str, Any]) -> bytes:
         allow_nan=False,
     ).encode("utf-8")
 
-
+# The associated data for AES-GCM is the canonical JSON serialization of the manifest fields that are not encrypted.
 def associated_data(manifest: dict[str, Any]) -> bytes:
     fields = {
         "format_version": manifest["format_version"],
@@ -49,7 +49,7 @@ def associated_data(manifest: dict[str, Any]) -> bytes:
     }
     return canonical_json_bytes(fields)
 
-
+# Build a manifest dictionary with the specified fields, validate it, and return it.
 def build_manifest(
     *,
     update_id: str,
@@ -74,14 +74,19 @@ def build_manifest(
     validate_manifest(manifest)
     return manifest
 
-
+# Decode a base64-encoded field from the manifest dictionary and return the resulting bytes.
 def decode_base64_field(manifest: dict[str, Any], field: str) -> bytes:
     try:
         return base64.b64decode(manifest[field], validate=True)
     except (binascii.Error, ValueError, TypeError) as error:
         raise ValueError(f"Manifest field {field!r} is not valid base64") from error
 
-
+# Validate the manifest dictionary to ensure it has the correct structure and values.
+# It checks that the manifest is a dictionary with the expected fields, 
+# that the format version is supported, that the algorithms are as expected, 
+# and that the update ID, package name, nonce, wrapped key, recipient key fingerprint, 
+# and encrypted payload digest are valid. 
+# If any of these checks fail, it raises a ValueError with an appropriate message.
 def validate_manifest(manifest: dict[str, Any]) -> None:
     if not isinstance(manifest, dict) or set(manifest) != _MANIFEST_FIELDS:
         raise ValueError("Manifest has missing or unsupported fields")
