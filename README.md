@@ -10,12 +10,31 @@ are staged, never extracted or executed.
 
 ```bash
 python3 -m venv .venv
+```
+```bash
 source .venv/bin/activate
+```
+```bash
 python -m pip install -r requirements.txt
 ```
 
 The project uses a `src/` layout. Set `PYTHONPATH=src` when invoking the CLI or
 tests from the repository root.
+
+## Desktop GUI
+
+The Tkinter interface provides Keys, Publisher, and Recipient tabs while using
+the same cryptographic workflows as the CLI. Launch it from the repository
+root:
+
+```bash
+PYTHONPATH=src python -m secure_update.gui
+```
+
+Tkinter is part of the Python standard library. On Ubuntu, if it is missing,
+install the operating-system package `python3-tk`. The GUI keeps private
+passphrases masked and out of its activity log; received updates are staged
+only and are never extracted or executed.
 
 ## Quick start
 
